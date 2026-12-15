@@ -23,6 +23,18 @@ export async function logout(): Promise<JsonObject[]> {
   return isObject(payload) ? payload : {};
 }
 
+export async function checkAuth(): Promise<boolean> {
+  try {
+    const payload = await fetch('/back/auth/check', {
+      method: 'GET',
+      credentials: 'include',
+    });
+    return payload.ok;
+  } catch {
+    return false;
+  }
+}
+
 // --- Projects -----------------------------------------------------------
 
 export async function fetchProjectList(): Promise<JsonObject[]> {

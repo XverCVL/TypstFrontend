@@ -3,7 +3,6 @@
 import { computed, ref } from 'vue';
 import { useRouter } from 'vue-router';
 import { authenticate } from '@/api';
-import { AUTH_TOKEN_KEY } from '@/router/guards';
 
 const props = defineProps<{ mode: 'login' | 'register' }>();
 const router = useRouter();
@@ -33,8 +32,7 @@ const handleSubmit = async () => {
 
   isLoading.value = true;
   try {
-    const token = await authenticate(props.mode, { username: username.value, password: password.value });
-    localStorage.setItem(AUTH_TOKEN_KEY, token || 'authenticated');
+    await authenticate(props.mode, { username: username.value, password: password.value });
     successMessage.value = text.value.ok;
     await router.push('/project-list');
   } catch (err) {
