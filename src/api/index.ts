@@ -23,6 +23,18 @@ export async function logout(): Promise<JsonObject[]> {
   return isObject(payload) ? payload : {};
 }
 
+export async function checkAuth(): Promise<boolean> {
+  try {
+    const payload = await fetch('/back/auth/check', {
+      method: 'GET',
+      credentials: 'include',
+    });
+    return payload.ok;
+  } catch {
+    return false;
+  }
+}
+
 // --- Projects -----------------------------------------------------------
 
 export async function fetchProjectList(): Promise<JsonObject[]> {
@@ -57,9 +69,8 @@ export async function setAccess(projectId: number, targetId: number, canWrite: b
 }
 
 export async function revokeAccess(projectId: number, targetId: number): Promise<void> {
-  await request(`/back/projects/${projectId}/access/revoke`, {
+  await request(`/back/projects/${projectId}/access/revoke?${new URLSearchParams({ targetId: String(targetId) })}`, {
     method: 'DELETE',
-    body: { targetId },
     error: "Erreur lors de la révocation de l'accès",
   });
 }

@@ -6,7 +6,6 @@ import ProjectDetails from '@/components/project/ProjectDetails.vue';
 import ProjectSidebar from '@/components/project/ProjectSidebar.vue';
 import { useProjects } from '@/composables/useProjects';
 import type { Project } from '@/types';
-import { AUTH_TOKEN_KEY } from '@/router/guards';
 import { logout } from '@/api';
 
 const router = useRouter();
@@ -20,7 +19,6 @@ const openProject = (project: Project) =>
 
 const handleLogout = () => {
   logout()
-  localStorage.removeItem(AUTH_TOKEN_KEY);
   router.push('/login');
 };
 </script>

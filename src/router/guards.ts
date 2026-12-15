@@ -1,11 +1,16 @@
 import type { Router } from 'vue-router';
-
-export const AUTH_TOKEN_KEY = 'auth_token';
+import { checkAuth } from '@/api';
 
 export function installAuthGuard(router: Router) {
-  router.beforeEach((to) => {
-    const token = localStorage.getItem(AUTH_TOKEN_KEY);
-    if (to.meta.requiresAuth && !token) return '/login';
-    if (to.meta.guestOnly && token) return '/project-list';
+  router.beforeEach(async (to) => {
+    const needsCheck = Boolean(to.meta.requiresAuth || to.meta.guestOnly);
+    if (!needsCheck) return true;
+
+    const isAuthenticated = await checkAuth();
+
+    if (to.meta.requiresAuth && !isAuthenticated) return '/login';
+    if (to.meta.guestOnly && isAuthenticated) return '/project-list';
+
+    return true
   });
 }

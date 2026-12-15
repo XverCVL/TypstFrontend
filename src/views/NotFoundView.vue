@@ -1,12 +1,11 @@
 <!-- src/views/NotFoundView.vue -->
 <script setup lang="ts">
 import { useRouter } from 'vue-router';
-import { AUTH_TOKEN_KEY } from '@/router/guards';
 
 const router = useRouter();
 
 const goHomeOrDashboard = () => {
-  router.push(localStorage.getItem(AUTH_TOKEN_KEY) ? '/post-login' : '/');
+  router.push('/');
 };
 </script>
 
