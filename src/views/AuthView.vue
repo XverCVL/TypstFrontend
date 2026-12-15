@@ -1,4 +1,4 @@
-<!-- src/views/AuthView.vue — login and register share this page -->
+<!-- src/views/AuthView.vue -->
 <script setup lang="ts">
 import { computed, ref } from 'vue';
 import { useRouter } from 'vue-router';

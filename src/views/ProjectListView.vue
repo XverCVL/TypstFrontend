@@ -6,6 +6,8 @@ import ProjectDetails from '@/components/project/ProjectDetails.vue';
 import ProjectSidebar from '@/components/project/ProjectSidebar.vue';
 import { useProjects } from '@/composables/useProjects';
 import type { Project } from '@/types';
+import { AUTH_TOKEN_KEY } from '@/router/guards';
+import { logout } from '@/api';
 
 const router = useRouter();
 const { projects, selectedProject, projectsError, loadingUsers, usersError, loadProjects, selectProject, addProject } =
@@ -15,6 +17,12 @@ onMounted(loadProjects);
 
 const openProject = (project: Project) =>
   router.push({ path: `/editor/${project.id}`, state: { projectName: project.name } });
+
+const handleLogout = () => {
+  logout()
+  localStorage.removeItem(AUTH_TOKEN_KEY);
+  router.push('/login');
+};
 </script>
 
 <template>
@@ -25,7 +33,7 @@ const openProject = (project: Project) =>
       :selected-id="selectedProject?.id"
       @select="selectProject"
       @created="addProject"
-      @back="router.push('/post-login')"
+      @logout="handleLogout"
     />
     <ProjectDetails
       :project="selectedProject"

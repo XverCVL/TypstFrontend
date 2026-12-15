@@ -5,7 +5,7 @@ import type { Project } from '@/types';
 import { isObject } from '@/utils/payload';
 
 const props = defineProps<{ projects: Project[]; selectedId?: number }>();
-const emit = defineEmits<{ back: []; select: [project: Project]; created: [project: Project] }>();
+const emit = defineEmits<{ logout: []; select: [project: Project]; created: [project: Project] }>();
 
 const isAdding = ref(false);
 const newName = ref('');
@@ -51,7 +51,7 @@ const submit = async () => {
   <aside class="sidebar">
     <div class="sidebar-header">
       <h2>Liste des Projets</h2>
-      <button type="button" class="back-btn" @click="emit('back')">← Retour</button>
+      <button type="button" class="logout-btn" @click="emit('logout')">Déconnexion</button>
     </div>
 
     <div class="list-toolbar">
@@ -101,11 +101,11 @@ const submit = async () => {
 }
 .sidebar-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem; }
 .sidebar-header h2 { margin: 0; font-size: 1.2rem; color: #1f2937; }
-.back-btn {
+.logout-btn {
   padding: 0.35rem 0.65rem; border: 1px solid #d1d5db; border-radius: 4px; background-color: transparent;
   color: #4b5563; font-size: 0.85rem; cursor: pointer;
 }
-.back-btn:hover { background-color: #f9fafb; color: #111827; }
+.logout-btn:hover { background-color: #f9fafb; color: #111827; }
 .list-toolbar { display: flex; justify-content: flex-start; margin-bottom: 1.25rem; }
 .add-btn {
   width: 28px; height: 28px; border: 1px solid #d1d5db; border-radius: 6px; background-color: #f9fafb;

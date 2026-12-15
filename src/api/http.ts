@@ -1,11 +1,9 @@
-/** Options of a request: `error` is the message used when the server gives none (" (HTTP 500)" is appended). */
 interface RequestOptions {
   method?: 'GET' | 'POST' | 'DELETE';
   body?: unknown;
   error: string;
 }
 
-/** Sends a request (same-origin, so the session cookie goes along) and returns the response text. */
 export async function request(url: string, { method = 'GET', body, error }: RequestOptions): Promise<string> {
   const response = await fetch(url, {
     method,
@@ -25,7 +23,6 @@ export async function request(url: string, { method = 'GET', body, error }: Requ
   }
 }
 
-/** Same as `request`, but parses the response as JSON (an empty or non-JSON success body gives `{}`). */
 export async function requestJson(url: string, options: RequestOptions): Promise<unknown> {
   const text = await request(url, options);
   try {

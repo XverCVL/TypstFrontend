@@ -1,10 +1,8 @@
-// Every call to the C++ backend, in one place.
 import { extractArray, isObject, type JsonObject } from '@/utils/payload';
 import { request, requestJson } from './http';
 
 // --- Auth ---------------------------------------------------------------
 
-/** Logs in or registers. Resolves with the token, if the server sent one. */
 export async function authenticate(
   mode: 'login' | 'register',
   creds: { username: string; password: string },
@@ -12,9 +10,17 @@ export async function authenticate(
   const payload = await requestJson(`/back/${mode}`, {
     method: 'POST',
     body: creds,
-    error: 'API backend not found',
+    error: 'Backend Introuvable',
   });
   return isObject(payload) && typeof payload.token === 'string' ? payload.token : undefined;
+}
+
+export async function logout(): Promise<JsonObject[]> {
+  const payload = await requestJson(`/back/logout`, {
+    method: 'POST',
+    error: 'Erreur lors de la déconnexion',
+  });
+  return isObject(payload) ? payload : {};
 }
 
 // --- Projects -----------------------------------------------------------
