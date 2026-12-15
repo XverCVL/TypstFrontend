@@ -1,0 +1,86 @@
+// Every call to the C++ backend, in one place.
+import { extractArray, isObject, type JsonObject } from '@/utils/payload';
+import { request, requestJson } from './http';
+
+// --- Auth ---------------------------------------------------------------
+
+/** Logs in or registers. Resolves with the token, if the server sent one. */
+export async function authenticate(
+  mode: 'login' | 'register',
+  creds: { username: string; password: string },
+): Promise<string | undefined> {
+  const payload = await requestJson(`/back/${mode}`, {
+    method: 'POST',
+    body: creds,
+    error: 'API backend not found',
+  });
+  return isObject(payload) && typeof payload.token === 'string' ? payload.token : undefined;
+}
+
+// --- Projects -----------------------------------------------------------
+
+export async function fetchProjectList(): Promise<JsonObject[]> {
+  const payload = await requestJson('/back/projects/list', { error: 'Erreur lors du chargement des projets' });
+  return extractArray(payload, ['projects', 'projectList', 'items']);
+}
+
+export async function fetchProjectUsers(projectId: number): Promise<JsonObject[]> {
+  const payload = await requestJson(`/back/projects/${projectId}/users`, {
+    error: 'Erreur lors du chargement des utilisateurs',
+  });
+  return extractArray(payload, ['users', 'usersList', 'collaborators', 'items']);
+}
+
+export async function createProject(projectName: string): Promise<JsonObject> {
+  const payload = await requestJson('/back/projects/create', {
+    method: 'POST',
+    body: { projectName },
+    error: 'Erreur lors de la création',
+  });
+  return isObject(payload) ? payload : {};
+}
+
+// --- Access and users ---------------------------------------------------
+
+export async function setAccess(projectId: number, targetId: number, canWrite: boolean): Promise<void> {
+  await request(`/back/projects/${projectId}/access/update`, {
+    method: 'POST',
+    body: { targetId, canWrite },
+    error: 'Erreur lors de la mise à jour des accès',
+  });
+}
+
+export async function revokeAccess(projectId: number, targetId: number): Promise<void> {
+  await request(`/back/projects/${projectId}/access/revoke`, {
+    method: 'DELETE',
+    body: { targetId },
+    error: "Erreur lors de la révocation de l'accès",
+  });
+}
+
+export async function searchUsers(pattern: string): Promise<JsonObject[]> {
+  const payload = await requestJson(`/back/users/search?${new URLSearchParams({ pattern })}`, {
+    error: 'Erreur lors de la recherche',
+  });
+  return extractArray(payload, ['users', 'userList', 'usersList', 'items', 'results']);
+}
+
+// --- Workspace ----------------------------------------------------------
+
+export const fetchProjectTree = (projectId: number): Promise<unknown> =>
+  requestJson(`/back/projects/${projectId}/workspace/tree`, { error: "Erreur lors du chargement de l'arborescence" });
+
+/** Raw text of a file. */
+export const fetchFileContent = (projectId: number, fileId: number | string): Promise<string> =>
+  request(`/back/projects/${projectId}/workspace/file?${new URLSearchParams({ fileId: String(fileId) })}`, {
+    error: 'Erreur lors du chargement du fichier',
+  });
+
+export function roomSocketUrl(projectId: number): string {
+  const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+  const params = new URLSearchParams({
+    room: String(projectId),
+    name: localStorage.getItem('auth_token') ? 'user' : 'guest',
+  });
+  return `${protocol}//${window.location.host}/back/projects/rooms?${params}`;
+}
