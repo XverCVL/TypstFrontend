@@ -58,6 +58,10 @@ export async function createProject(projectName: string): Promise<JsonObject> {
   return isObject(payload) ? payload : {};
 }
 
+export async function deleteProject(projectId: number): Promise<void> {
+  await request(`/back/projects/${projectId}/delete`, { method: 'DELETE', error: 'Erreur lors de la suppression du projet' });
+}
+
 // --- Access and users ---------------------------------------------------
 
 export async function setAccess(projectId: number, targetId: number, canWrite: boolean): Promise<void> {

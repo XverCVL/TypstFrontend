@@ -63,13 +63,13 @@ export function useProjects() {
     if (project) await loadCollaborators(project);
   };
 
-  const loadProjects = async () => {
+  const loadProjects = async (selectId: number | 'last' | undefined = selectedProject.value?.id) => {
     loadingProjects.value = true;
     projectsError.value = '';
     try {
       projects.value = (await fetchProjectList()).map(toProject);
-      const keep = projects.value.find((p) => p.id === selectedProject.value?.id);
-      await selectProject(keep ?? projects.value[0] ?? null);
+      const wanted = selectId === 'last' ? projects.value[projects.value.length - 1] : projects.value.find((p) => p.id === selectId);
+      await selectProject(wanted ?? projects.value[0] ?? null);
     } catch (err) {
       projectsError.value = err instanceof Error ? err.message : 'Impossible de récupérer la liste des projets.';
     } finally {
@@ -77,9 +77,8 @@ export function useProjects() {
     }
   };
 
-  const addProject = (project: Project) => {
-    projects.value.push(project);
-    return selectProject(project);
+  const addProject = (newId: number | null) => {
+    loadProjects(newId ?? 'last');
   };
 
   return { projects, selectedProject, loadingProjects, projectsError, loadingUsers, usersError, loadProjects, selectProject, addProject };

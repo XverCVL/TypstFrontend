@@ -24,8 +24,8 @@ const handleLogout = () => {
 </script>
 
 <template>
-  <p v-if="projectsError" class="banner-error">{{ projectsError }}</p>
-  <div class="projects-layout">
+  <p v-if="projectsError" class="alert alert--error banner">{{ projectsError }}</p>
+  <div class="app-layout">
     <ProjectSidebar
       :projects="projects"
       :selected-id="selectedProject?.id"
@@ -38,13 +38,11 @@ const handleLogout = () => {
       :loading-users="loadingUsers"
       :users-error="usersError"
       @open="openProject"
+      @deleted="loadProjects()"
     />
   </div>
 </template>
 
 <style scoped>
-.projects-layout {
-  display: flex; min-height: 100vh; background-color: #f4f6f8; font-family: system-ui, -apple-system, sans-serif;
-}
-.banner-error { margin: 0; padding: 0.6rem 1rem; background: #fee2e2; color: #991b1b; font-size: 0.9rem; }
+.banner { margin: 0; border-radius: 0; }
 </style>
