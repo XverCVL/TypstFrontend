@@ -1,9 +1,9 @@
 import { computed, onMounted, ref, watch } from 'vue';
 import { useRoute } from 'vue-router';
-import { fetchFileContent, fetchProjectList, fetchProjectTree } from '@/api';
+import { fetchProjectList } from '@/api';
 import type { TreeNode } from '@/types';
-import { collectAllDirPaths, extractProjectTree, findFirstFile } from '@/utils/tree';
 import { useRoomSocket } from './useRoomSocket';
+import { useSignal } from './useSignal';
 
 const errorText = (err: unknown, fallback: string) => (err instanceof Error ? err.message : fallback);
 
@@ -16,26 +16,27 @@ export function useProjectWorkspace() {
   });
 
   const projectName = ref('');
-  const treeNodes = ref<TreeNode[]>([]);
-  const expandedDirs = ref(new Set<string>());
   const selectedFile = ref<TreeNode | null>(null);
-  const fileContent = ref('');
-  const loadingTree = ref(false);
-  const treeError = ref('');
-  const loadingFile = ref(false);
-  const fileError = ref('');
+
+  const treeChange = useSignal();
+  const diffReceived = useSignal<string>();
+  const renderRespReceived = useSignal<{ hasNewer: boolean; timestamp: number }>();
+  const logRespReceived = useSignal<boolean>();
 
   const room = useRoomSocket({
-    onOpen: () => selectedFile.value && room.send({ action: 'switchFile', filename: selectedFile.value.path }),
-    onTreeChange: () => loadTree(),
+    onOpen: () => {},//selectedFile.value && room.send({ action: 'switch_file', filename: selectedFile.value.path }),
+    onTreeChange: () => treeChange.emit(), // Propager l'event dans workspace puis dans fileTree
+    onDiffReceived: (diff: string) => diffReceived.emit(diff),
+    onNewRenderResp: (hasNewer: boolean, timestamp: number) => renderRespReceived.emit({ hasNewer, timestamp }),
+    onNewLogResp: (hasNewer: boolean) => logRespReceived.emit(hasNewer),
   });
 
   const clearSelection = () => {
     selectedFile.value = null;
-    fileContent.value = '';
   };
 
-  // Name comes from the router state; after a page reload it is looked up in the project list.
+  // Name comes from the router state; after a page reload it is looked up in the project list. => voir si on peut pas le passer dans le déplacement 
+   
   const loadProjectName = async (id: number) => {
     const fromState = window.history.state?.projectName;
     if (typeof fromState === 'string' && fromState.trim()) projectName.value = fromState;
@@ -49,68 +50,38 @@ export function useProjectWorkspace() {
     }
   };
 
+
   const selectFile = async (file: TreeNode) => {
-    if (file.type !== 'file' || !projectId.value) return;
     selectedFile.value = file;
-    room.send({ action: 'switchFile', filename: file.path });
-
-    loadingFile.value = true;
-    fileError.value = '';
-    try {
-      fileContent.value = await fetchFileContent(projectId.value, file.id);
-    } catch (err) {
-      fileContent.value = '';
-      fileError.value = errorText(err, 'Impossible de charger le contenu du fichier.');
-    } finally {
-      loadingFile.value = false;
-    }
+    room.send({ action: 'switch_file', filename: file.id });
   };
 
-  const loadTree = async () => {
-    if (!projectId.value) return;
-    loadingTree.value = true;
-    treeError.value = '';
-    try {
-      const nodes = extractProjectTree(await fetchProjectTree(projectId.value));
-      treeNodes.value = nodes;
-      expandedDirs.value = collectAllDirPaths(nodes);
-
-      const first = findFirstFile(nodes);
-      if (first) await selectFile(first);
-      else clearSelection();
-    } catch (err) {
-      treeNodes.value = [];
-      clearSelection();
-      treeError.value = errorText(err, "Impossible de récupérer l'arborescence du projet.");
-    } finally {
-      loadingTree.value = false;
-    }
+  const sendDiff = (diff: string) => {
+    if (!selectedFile.value) return;
+    room.send({ action: 'diff', patch: diff });
   };
 
-  const toggleDirectory = (path: string) => {
-    const dirs = expandedDirs.value;
-    if (!dirs.delete(path)) dirs.add(path);
+  const askNewRender = (timestamp: number) => {
+    room.send({ action: 'new_render', timestamp });
+  };
+
+  const askNewLog = (cursor : number) => {
+    room.send({ action: 'new_log' , cursor });
   };
 
   const init = async () => {
     if (!projectId.value) {
-      treeError.value = 'Identifiant de projet invalide.';
       return;
     }
     projectName.value = '';
     clearSelection();
-    fileError.value = '';
     await loadProjectName(projectId.value);
     room.connect(projectId.value);
-    await loadTree();
+    treeChange.emit(); // force reload of tree in FileTree component
   };
 
   onMounted(init);
   watch(projectId, init);
 
-  return {
-    projectId, projectName, treeNodes, expandedDirs, selectedFile, fileContent,
-    loadingTree, treeError, loadingFile, fileError, wsConnected: room.connected,
-    loadTree, selectFile, toggleDirectory,
-  };
+  return { projectId, projectName, selectedFile, wsConnected: room.connected, selectFile, treeChange, sendDiff, diffReceived, askNewRender, renderRespReceived, askNewLog, logRespReceived };
 }

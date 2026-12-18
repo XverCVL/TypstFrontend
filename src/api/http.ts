@@ -1,5 +1,5 @@
 interface RequestOptions {
-  method?: 'GET' | 'POST' | 'DELETE';
+  method?: 'GET' | 'POST' | 'DELETE' | 'PUT' | 'PATCH';
   body?: unknown;
   error: string;
 }
@@ -29,5 +29,25 @@ export async function requestJson(url: string, options: RequestOptions): Promise
     return text ? JSON.parse(text) : {};
   } catch {
     return {};
+  }
+}
+
+
+export async function requestBlob(url: string, { method = 'GET', body, error }: RequestOptions): Promise<Blob>{
+  const response = await fetch(url, {
+    method,
+    headers: body === undefined ? undefined : { 'Content-Type': 'application/json' },
+    body: body === undefined ? undefined : JSON.stringify(body),
+  });
+  if (response.ok) return response.blob();
+
+  const text = await response.text();
+  const fallback = `${error} (HTTP ${response.status})`;
+  try {
+    const message = text ? JSON.parse(text).message : undefined;
+    throw new Error(typeof message === 'string' ? message : fallback);
+  } catch (err) {
+    if (err instanceof SyntaxError) throw new Error(text ? `HTTP ${response.status}: ${text}` : fallback); // body is not JSON
+    throw err;
   }
 }

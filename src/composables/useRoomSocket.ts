@@ -4,6 +4,9 @@ import { roomSocketUrl } from '@/api';
 interface RoomSocketHandlers {
   onOpen?: () => void;
   onTreeChange?: () => void;
+  onDiffReceived?: (diff: string) => void;
+  onNewRenderResp?: (hasNewer: boolean, timestamp : number) => void;
+  onNewLogResp?: (hasNewer: boolean) => void;
 }
 
 /** WebSocket connection to a project room. */
@@ -32,7 +35,10 @@ export function useRoomSocket(handlers: RoomSocketHandlers = {}) {
     ws.onmessage = (event) => {
       try {
         const msg = JSON.parse(String(event.data)) as Record<string, unknown>;
-        if (msg.action === 'treeChange') handlers.onTreeChange?.();
+        if (msg.action === 'tree') handlers.onTreeChange?.();
+        if (msg.action === 'diff') handlers.onDiffReceived?.(String(msg.patch ?? ''));
+        if (msg.action === 'new_render') handlers.onNewRenderResp?.(Boolean(msg.has_newer ?? false), Number(msg.timestamp ?? '0'));
+        if (msg.action === 'new_log') handlers.onNewLogResp?.(Boolean(msg.has_newer ?? false));
       } catch {
         // Ignore non-JSON frames
       }
