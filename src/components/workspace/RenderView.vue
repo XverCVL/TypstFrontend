@@ -2,55 +2,25 @@
 import { useRender } from '@/composables/useRender';
 import type { useSignal } from '@/composables/useSignal';
 import { formatTimestamp } from '@/utils/time';
-import { onBeforeUnmount, ref } from 'vue';
+import * as pdfjsLib from 'pdfjs-dist';
+import pdfWorkerUrl from 'pdfjs-dist/build/pdf.worker.mjs?url';
+import { EventBus, PDFLinkService, PDFViewer } from 'pdfjs-dist/web/pdf_viewer.mjs';
+import 'pdfjs-dist/web/pdf_viewer.css';
+import { onBeforeUnmount, onMounted, ref } from 'vue';
+
+pdfjsLib.GlobalWorkerOptions.workerSrc = pdfWorkerUrl;
 
 const props = defineProps<{
   newRender: ReturnType<typeof useSignal<{ hasNewer: boolean; timestamp: number }>>,
 }>();
 
 const emits = defineEmits<{
-  'ask-new-render': [timestamp: number];
+  'ask-new-render': [timestamp: number ];
 }>();
 
-const { renderBlob, loadingRender, renderError, loadRender } = useRender();
+const {renderBlob,loadingRender,renderError,loadRender} = useRender();
 const actualTs = ref<number>(0);
 let askDelay = ref<number>(250);
-
-const hasPdf = ref(false);
-const frame = ref<HTMLIFrameElement | null>(null);
-let appPromise: Promise<any> | null = null;
-let busy = false;
-
-// Charge le viewer une seule fois et renvoie son application
-function getApp(): Promise<any> {
-  if (!appPromise) {
-    appPromise = new Promise((resolve) => {
-      const iframe = frame.value!;
-      iframe.addEventListener('load', async () => {
-        const app = (iframe.contentWindow as any).PDFViewerApplication;
-        await app.initializedPromise;
-        resolve(app);
-      }, { once: true });
-      iframe.src = '/pdfjs/web/viewer.html';
-    });
-  }
-  return appPromise;
-}
-
-async function showPdf(blob: Blob) {
-  const app = await getApp();
-  const page = app.page || 1;
-  const scale = app.pdfViewer?.currentScaleValue;
-  const data = new Uint8Array(await blob.arrayBuffer());
-
-  app.eventBus.on('pagesloaded', () => {
-    if (scale) app.pdfViewer.currentScaleValue = scale;
-    app.page = Math.min(page, app.pagesCount);
-  }, { once: true });
-
-  await app.open({ data });
-  hasPdf.value = true;
-}
 
 props.newRender.on(async ({ hasNewer, timestamp }) => {
   if (!hasNewer || busy || loadingRender.value) return;
@@ -59,24 +29,99 @@ props.newRender.on(async ({ hasNewer, timestamp }) => {
     await loadRender();
     console.log('loaded', formatTimestamp());
     if (!renderBlob.value) return;
-    await showPdf(renderBlob.value);
+    await applyPdfBlob(renderBlob.value);
     actualTs.value = timestamp;
   } catch (e) {
-    console.error('Erreur viewer PDF', e);
+    console.error('Erreur PDF.js', e);
   } finally {
     busy = false;
   }
 });
 
+const hasPdf = ref(false);
+const activeIndex = ref<0 | 1>(0);
+const containers = ref<(HTMLDivElement | null)[]>([null, null]);
+const viewers = ref<(HTMLDivElement | null)[]>([null, null]);
+
+type Slot = {
+  container: HTMLDivElement;
+  eventBus: EventBus;
+  viewer: PDFViewer;
+  linkService: PDFLinkService;
+  task: pdfjsLib.PDFDocumentLoadingTask | null;
+};
+
+const slots: Slot[] = [];
+const sharedWorker = new pdfjsLib.PDFWorker();
+let busy = false;
+
+
 const timer = setInterval(() => {
-  emits('ask-new-render', actualTs.value);
+    emits('ask-new-render', actualTs.value )
 }, askDelay.value);
 
-onBeforeUnmount(() => {
+function createSlot(i: 0 | 1): Slot {
+  const eventBus = new EventBus();
+  const linkService = new PDFLinkService({ eventBus });
+  const viewer = new PDFViewer({
+    container: containers.value[i]!,
+    viewer: viewers.value[i]!,
+    eventBus,
+    linkService,
+    textLayerMode: 0,
+    annotationMode: 0,
+  });
+  linkService.setViewer(viewer);
+  return { container: containers.value[i]!, eventBus, viewer, linkService, task: null };
+}
+
+async function applyPdfBlob(blob: Blob) {
+  const cur = slots[activeIndex.value];
+  const nextIndex: 0 | 1 = activeIndex.value === 0 ? 1 : 0;
+  const next = slots[nextIndex];
+
+  const scale = hasPdf.value ? cur.viewer.currentScaleValue || 'page-width' : 'page-width';
+  const scrollTop = hasPdf.value ? cur.container.scrollTop : 0;
+
+  const data = new Uint8Array(await blob.arrayBuffer());
+  const task = pdfjsLib.getDocument({ data, worker: sharedWorker });
+  const doc = await task.promise;
+
+  await new Promise<void>((resolve) => {
+    next.eventBus.on('pagesinit', () => {
+      next.viewer.currentScaleValue = scale;
+    }, { once: true });
+    next.eventBus.on('pagerendered', () => {
+      next.container.scrollTop = scrollTop;
+      resolve();
+    }, { once: true });
+    next.viewer.setDocument(doc);
+    next.linkService.setDocument(doc, null);
+  });
+
+  activeIndex.value = nextIndex;
+  hasPdf.value = true;
+
+  const old = cur.task;
+  next.task = task;
+  cur.task = null;
+  await old?.destroy();
+}
+
+onMounted(() => {
+  slots[0] = createSlot(0);
+  slots[1] = createSlot(1);
+});
+
+onBeforeUnmount(async () => {
   clearInterval(timer);
+  for (const s of slots) {
+    await s.task?.destroy();
+    s.viewer.cleanup();
+  }
+  sharedWorker.destroy();
 });
 </script>
-
 <template>
   <div class="render-header">
     <p v-if="loadingRender && !hasPdf">Chargement du rendu...</p>
@@ -85,14 +130,40 @@ onBeforeUnmount(() => {
   </div>
 
   <div class="render-body">
-    <iframe ref="frame" class="pdf-frame" :class="{ hidden: !hasPdf }" />
+    <div
+      v-for="i in [0, 1]"
+      :key="i"
+      :ref="(el) => (containers[i] = el as HTMLDivElement)"
+      class="viewer-container"
+      :class="{ active: activeIndex === i }"
+    >
+      <div :ref="(el) => (viewers[i] = el as HTMLDivElement)" class="pdfViewer" />
+    </div>
   </div>
 </template>
-
 <style scoped>
-.render-body { position: relative; flex: 1; min-height: 0; }
-.pdf-frame { width: 100%; height: 100%; border: 0; }
-.pdf-frame.hidden { visibility: hidden; }
 .error-text { color: red; }
 .info-text { color: gray; }
+.render-body {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+}
+.viewer-container {
+  position: absolute;
+  inset: 0;
+  overflow: auto;
+  opacity: 0;
+  pointer-events: none;
+  z-index: 0;
+}
+.viewer-container.active {
+  opacity: 1;
+  pointer-events: auto;
+  z-index: 1;
+}
+:deep(.pdfViewer .page) {
+  margin: 8px auto;
+  border: 0;
+}
 </style>

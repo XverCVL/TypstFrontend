@@ -3,7 +3,6 @@ import { useRender } from '@/composables/useRender';
 import type { useSignal } from '@/composables/useSignal';
 import { formatTimestamp } from '@/utils/time';
 import { computed, onBeforeUnmount, ref } from 'vue';
-import 'vue-pdf-app/dist/icons/main.css';
 
 const props = defineProps<{
   newRender: ReturnType<typeof useSignal<{ hasNewer: boolean; timestamp: number }>>,
