@@ -8,6 +8,9 @@ import { EventBus, PDFLinkService, PDFViewer } from 'pdfjs-dist/web/pdf_viewer.m
 import 'pdfjs-dist/web/pdf_viewer.css';
 import { onBeforeUnmount, onMounted, ref } from 'vue';
 import TimerSelect from './TimerSelect.vue';
+import { Download } from '@element-plus/icons-vue';
+import 'element-plus/es/components/button/style/css';
+import { ElButton } from 'element-plus';
 
 pdfjsLib.GlobalWorkerOptions.workerSrc = pdfWorkerUrl;
 
@@ -73,7 +76,7 @@ function createSlot(i: 0 | 1): Slot {
     viewer: viewers.value[i]!,
     eventBus,
     linkService,
-    textLayerMode: 0,
+    textLayerMode: 1,
     annotationMode: 0,
   });
   linkService.setViewer(viewer);
@@ -154,11 +157,24 @@ onBeforeUnmount(async () => {
   resizeObserver?.disconnect();
   cancelAnimationFrame(resizeRaf);
 });
+
+
+/* Téléchargement */
+function downloadPdf() {
+  if (!renderBlob.value) return;
+  const url = URL.createObjectURL(renderBlob.value);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'rendu.pdf';
+  a.click();
+  URL.revokeObjectURL(url);
+}
 </script>
 <template>
   <div class="render-header">
     <div class="header-title">
       <h3>Rendu actif</h3>
+      <el-button type="primary" size="small" :icon="Download" :disabled="!renderBlob" @click="downloadPdf">Télécharger</el-button>
       <TimerSelect
         v-model:delay="askDelay"
       />

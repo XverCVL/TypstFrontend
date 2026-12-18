@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import type { TreeNode } from '@/types';
-import { ElMessageBox, ElTree } from 'element-plus';
+import { ElButton, ElMessageBox, ElTooltip, ElTree } from 'element-plus';
+import { Plus, Refresh, Upload } from '@element-plus/icons-vue';
 import 'element-plus/es/components/tree/style/css';
 import { h, ref, watch } from 'vue';
 import type Node from 'element-plus/es/components/tree/src/model/node';
@@ -8,7 +9,6 @@ import type { AllowDropType } from 'element-plus/es/components/tree/src/tree.typ
 import { useTree } from '@/composables/useTree';
 import type { useSignal } from '@/composables/useSignal';
 import 'element-plus/es/components/message-box/style/css';
-import { setMainFileRequest } from '@/api';
 
 // Recupere le projectID et le passe au use ?
 const props = defineProps<{
@@ -24,7 +24,8 @@ const {
   expandedDirs,onDirExpand,onDirCollapse,
   selectedFile,
   loadTree,
-  moveFile,deleteFile,renameFile,createFile,setMainFile,actionError
+  moveFile,deleteFile,renameFile,createFile,setMainFile,actionError,
+  importFile
 } = useTree();
 
 // Dit à el-tree où trouver le texte et les enfants dans nos objets TreeNode
@@ -141,14 +142,33 @@ watch(selectedFile, (file) => {
 
 defineExpose({ loadTree });
 
+const fileInput = ref<HTMLInputElement | null>(null);
+
+const onImport = (e: Event) => {
+  const input = e.target as HTMLInputElement;
+  const file = input.files?.[0]; // un seul fichier
+  if (file) importFile(file);
+  input.value = ''; // permet de réimporter le même fichier
+};
+
 </script>
 <template>
 
   <div class="tree-header">
     <h3>Arborescence</h3>
     <div class="tree-actions">
-      <button @click="loadTree">🔄</button>
-      <button @click="onCreate">➕</button>
+      <el-tooltip content="Importer un fichier" placement="bottom">
+        <el-button :icon="Upload" size="small" circle @click="fileInput?.click()" />
+      </el-tooltip>
+      <input ref="fileInput" type="file" hidden @change="onImport" />
+
+      <el-tooltip content="Recharger" placement="bottom">
+        <el-button :icon="Refresh" size="small" circle @click="loadTree" />
+      </el-tooltip>
+
+      <el-tooltip content="Nouveau fichier ou dossier" placement="bottom">
+        <el-button :icon="Plus" size="small" circle type="primary" @click="onCreate" />
+      </el-tooltip>
     </div>
   </div>
 
@@ -236,4 +256,5 @@ defineExpose({ loadTree });
 }
 .label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .more { border: none; background: transparent; cursor: pointer; visibility: hidden; }
+.tree-actions :deep(.el-button) { margin-left: 0; }
 </style>

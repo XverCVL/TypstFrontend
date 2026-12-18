@@ -1,5 +1,5 @@
 import { extractArray, isObject, type JsonObject } from '@/utils/payload';
-import { request, requestJson, requestBlob } from './http';
+import { request, requestJson, requestBlob, requestSendFile } from './http';
 import type { LogChunk } from '@/types/log';
 
 // --- Auth ---------------------------------------------------------------
@@ -163,4 +163,13 @@ export async function fetchLog(projectId: number, cursor : number): Promise<LogC
 
   return { content: payload.content, cursor: payload.cursor, reset: payload.reset === true };
 
+}
+
+export async function uploadFile(projectId: number, file: File): Promise<void> {
+  const form = new FormData();
+  form.append('file', file);
+  await requestSendFile(`/back/projects/${projectId}/workspace/import`, {
+    body: form,
+    error: "Erreur lors de l'import du fichier",
+  });
 }

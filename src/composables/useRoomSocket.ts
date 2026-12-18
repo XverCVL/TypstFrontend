@@ -3,6 +3,7 @@ import { roomSocketUrl } from '@/api';
 
 interface RoomSocketHandlers {
   onOpen?: () => void;
+  onWsReady?: () => void;
   onTreeChange?: () => void;
   onDiffReceived?: (diff: string) => void;
   onNewRenderResp?: (hasNewer: boolean, timestamp : number) => void;
@@ -35,6 +36,7 @@ export function useRoomSocket(handlers: RoomSocketHandlers = {}) {
     ws.onmessage = (event) => {
       try {
         const msg = JSON.parse(String(event.data)) as Record<string, unknown>;
+        if(msg.action === 'ws_connected') handlers.onWsReady?.();
         if (msg.action === 'tree') handlers.onTreeChange?.();
         if (msg.action === 'diff') handlers.onDiffReceived?.(String(msg.patch ?? ''));
         if (msg.action === 'new_render') handlers.onNewRenderResp?.(Boolean(msg.has_newer ?? false), Number(msg.timestamp ?? '0'));

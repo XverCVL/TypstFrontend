@@ -1,6 +1,6 @@
 <!-- src/components/editor/TextEditor.vue -->
 <script setup lang="ts">
-import { ref, computed, nextTick } from 'vue';
+import { computed } from 'vue';
 import { Codemirror } from 'vue-codemirror';
 import { json } from '@codemirror/lang-json';
 import { markdown } from '@codemirror/lang-markdown';

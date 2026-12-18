@@ -1,4 +1,4 @@
-import { createFileRequest, deleteFileRequest, fetchProjectTree, moveFileRequest, renameFileRequest, setMainFileRequest } from "@/api";
+import { createFileRequest, deleteFileRequest, fetchProjectTree, moveFileRequest, renameFileRequest, setMainFileRequest, uploadFile } from "@/api";
 import type { TreeNode } from "@/types/workspace";
 import { extractProjectTree, findMainFile, findNodeById } from "@/utils/tree";
 import { computed, ref } from "vue";
@@ -91,6 +91,10 @@ export function useTree() {
         runAction((id) => setMainFileRequest(id, file.id), 'Impossible de définir le fichier principal.');
     }
 
+    const importFile = (file: File) => {
+        runAction((id) => uploadFile(id, file), 'Impossible d\'importer le fichier.');
+    }
+
     return {
         treeNodes,
         loadingTree,
@@ -105,6 +109,7 @@ export function useTree() {
         renameFile,
         createFile,
         setMainFile,
-        actionError
+        actionError,
+        importFile,
     }
 }

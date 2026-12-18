@@ -25,6 +25,7 @@ export function useProjectWorkspace() {
 
   const room = useRoomSocket({
     onOpen: () => {},//selectedFile.value && room.send({ action: 'switch_file', filename: selectedFile.value.path }),
+    onWsReady: () => treeChange.emit(),
     onTreeChange: () => treeChange.emit(), // Propager l'event dans workspace puis dans fileTree
     onDiffReceived: (diff: string) => diffReceived.emit(diff),
     onNewRenderResp: (hasNewer: boolean, timestamp: number) => renderRespReceived.emit({ hasNewer, timestamp }),
