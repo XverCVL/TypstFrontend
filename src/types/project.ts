@@ -13,6 +13,7 @@ export interface Project {
   ownerId?: number | null;
   canWrite?: boolean;
   collaborators: Collaborator[];
+  tagIds?: number[];
 }
 
 export interface FoundUser {

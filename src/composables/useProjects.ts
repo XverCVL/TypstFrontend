@@ -11,6 +11,11 @@ const ownerIdOf = (item: JsonObject): number | null => {
   return Number.isFinite(id) ? id : null;
 };
 
+const toTagIds = (value: unknown): number[] =>
+  Array.isArray(value)
+    ? value.map((id) => Number(id)).filter((id) => Number.isFinite(id))
+    : [];
+
 const toProject = (item: JsonObject, index: number): Project => {
   const ownerId = ownerIdOf(item);
   const ownerName =
@@ -24,6 +29,7 @@ const toProject = (item: JsonObject, index: number): Project => {
     ownerId,
     canWrite: typeof item.canWrite === 'boolean' ? item.canWrite : undefined,
     collaborators: [],
+    tagIds: toTagIds(item.tags)
   };
 };
 
