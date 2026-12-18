@@ -7,6 +7,7 @@ import pdfWorkerUrl from 'pdfjs-dist/build/pdf.worker.mjs?url';
 import { EventBus, PDFLinkService, PDFViewer } from 'pdfjs-dist/web/pdf_viewer.mjs';
 import 'pdfjs-dist/web/pdf_viewer.css';
 import { onBeforeUnmount, onMounted, ref } from 'vue';
+import TimerSelect from './TimerSelect.vue';
 
 pdfjsLib.GlobalWorkerOptions.workerSrc = pdfWorkerUrl;
 
@@ -22,21 +23,6 @@ const {renderBlob,loadingRender,renderError,loadRender} = useRender();
 const actualTs = ref<number>(0);
 let askDelay = ref<number>(250);
 
-props.newRender.on(async ({ hasNewer, timestamp }) => {
-  if (!hasNewer || busy || loadingRender.value) return;
-  busy = true;
-  try {
-    await loadRender();
-    console.log('loaded', formatTimestamp());
-    if (!renderBlob.value) return;
-    await applyPdfBlob(renderBlob.value);
-    actualTs.value = timestamp;
-  } catch (e) {
-    console.error('Erreur PDF.js', e);
-  } finally {
-    busy = false;
-  }
-});
 
 const hasPdf = ref(false);
 const activeIndex = ref<0 | 1>(0);
@@ -59,6 +45,25 @@ let busy = false;
 const timer = setInterval(() => {
     emits('ask-new-render', actualTs.value )
 }, askDelay.value);
+
+
+/* Affichage */
+
+props.newRender.on(async ({ hasNewer, timestamp }) => {
+  if (!hasNewer || busy || loadingRender.value) return;
+  busy = true;
+  try {
+    await loadRender();
+    console.log('loaded', formatTimestamp());
+    if (!renderBlob.value) return;
+    await applyPdfBlob(renderBlob.value);
+    actualTs.value = timestamp;
+  } catch (e) {
+    console.error('Erreur PDF.js', e);
+  } finally {
+    busy = false;
+  }
+});
 
 function createSlot(i: 0 | 1): Slot {
   const eventBus = new EventBus();
@@ -108,9 +113,35 @@ async function applyPdfBlob(blob: Blob) {
   await old?.destroy();
 }
 
+/* Resize */
+let resizeObserver: ResizeObserver | null = null;
+let resizeRaf = 0;
+
+function refitActive() {
+  if (!hasPdf.value) return;
+  const v = slots[activeIndex.value]?.viewer;
+  if (!v || !v.pdfDocument) return;
+  // ne touche pas au zoom si l'utilisateur est en zoom numérique
+  if (v.currentScaleValue === 'page-width' || v.currentScaleValue === 'auto') {
+    v.currentScaleValue = 'page-width';
+  }
+}
+
+function setupResizeObserver() {
+  const target = containers.value[0]?.parentElement; // .render-body
+  if (!target) return;
+  resizeObserver = new ResizeObserver(() => {
+    cancelAnimationFrame(resizeRaf);
+    resizeRaf = requestAnimationFrame(refitActive);
+  });
+  resizeObserver.observe(target);
+}
+
+/* Montage et démontage */
 onMounted(() => {
   slots[0] = createSlot(0);
   slots[1] = createSlot(1);
+  setupResizeObserver();
 });
 
 onBeforeUnmount(async () => {
@@ -120,10 +151,18 @@ onBeforeUnmount(async () => {
     s.viewer.cleanup();
   }
   sharedWorker.destroy();
+  resizeObserver?.disconnect();
+  cancelAnimationFrame(resizeRaf);
 });
 </script>
 <template>
   <div class="render-header">
+    <div class="header-title">
+      <h3>Rendu actif</h3>
+      <TimerSelect
+        v-model:delay="askDelay"
+      />
+    </div>
     <p v-if="loadingRender && !hasPdf">Chargement du rendu...</p>
     <p v-else-if="renderError" class="error-text">{{ renderError }}</p>
     <p v-else-if="!hasPdf" class="info-text">Aucun rendu disponible.</p>
@@ -165,5 +204,14 @@ onBeforeUnmount(async () => {
 :deep(.pdfViewer .page) {
   margin: 8px auto;
   border: 0;
+}
+.header-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+.header-title h3 {
+  margin: 0;
 }
 </style>

@@ -196,6 +196,7 @@ onBeforeUnmount(() => clearTimeout(sendTimer));
       <TextEditor
       v-if="isTextFile()"
       v-model:localContent="localContent"
+      v-model:delay="sendDelay"
       :isProcessingIncomingPatch="isProcessingIncomingPatch"
       :currentFile="selectedFile?.name ?? ''"
       @notifDiff="sendDiff"

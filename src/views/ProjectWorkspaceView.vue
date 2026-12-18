@@ -8,7 +8,8 @@ import { ref } from 'vue';
 import type { TreeNode } from '@/types/workspace';
 import RenderView from '@/components/workspace/RenderView.vue';
 import LogView from '@/components/workspace/LogView.vue';
-
+import { ElSplitter, ElSplitterPanel } from 'element-plus';
+import 'element-plus/dist/index.css';
 
 const {
   projectId, projectName, selectedFile, wsConnected, selectFile, treeChange, sendDiff, diffReceived, askNewRender, renderRespReceived, askNewLog, logRespReceived
@@ -26,52 +27,65 @@ function onSelectFile(file: TreeNode) {
 </script>
 
 <template>
-  <div class="editor-layout">
-    <aside class="sidebar">
-      <div class="sidebar-header">
-        <button type="button" class="small-btn" @click="$router.push('/project-list')">← Projets</button>
-        <span class="ws-status" :class="{ online: wsConnected }">
-          {{ wsConnected ? 'Room ouverte' : 'Hors room' }}
-        </span>
-      </div>
+  <el-splitter class="editor-layout">
+    <el-splitter-panel size="18%" min="10%" max="40%">
+      <div class="sidebar">
+        <div class="sidebar-header">
+          <button type="button" class="small-btn" @click="$router.push('/project-list')">← Projets</button>
+          <span class="ws-status" :class="{ online: wsConnected }">
+            {{ wsConnected ? 'Room ouverte' : 'Hors room' }}
+          </span>
+        </div>
 
-      <div class="tree-title-row">
-        <h2>{{ projectName || `Projet #${projectId}` }}</h2>
-      </div>
-      <div class="tree-zone">
-        <FileTreeNode
-        :tree-change="treeChange"
-          @select="onSelectFile"
-        />
-      </div>
-      <div class="log-zone">
-        <LogView
-          :new-log="logRespReceived"
-          @ask-log="askNewLog"
-        />
-      </div>
-    </aside>
+        <div class="tree-title-row">
+          <h2>{{ projectName || `Projet #${projectId}` }}</h2>
+        </div>
 
-    <main class="main-pane">
+        <!-- Arborescence / log -->
+        <el-splitter layout="vertical" class="side-splitter">
+          <el-splitter-panel min="20%">
+            <div class="tree-zone">
+              <FileTreeNode
+              :tree-change="treeChange"
+                @select="onSelectFile"
+              />
+            </div>
+          </el-splitter-panel>
+          <el-splitter-panel size="30%" min="10%">
+            <LogView
+              :new-log="logRespReceived"
+              @ask-log="askNewLog"
+            />
+          </el-splitter-panel>
+        </el-splitter>
+      </div>
+    </el-splitter-panel>
+
+    <!-- Édition -->
+    <el-splitter-panel min="15%">
       <div class="pane">
         <FileView 
         :diff-received="diffReceived"
         :selected-file="selectedFile"
         @notif-diff="sendDiff" />
       </div>
+    </el-splitter-panel>
+
+    <!-- Rendu -->
+    <el-splitter-panel min="15%">
       <div class="pane">
         <RenderView 
         :new-render="renderRespReceived"
         @ask-new-render="askNewRender" />
       </div>
-    </main>
+    </el-splitter-panel>
 
-  </div>
+  </el-splitter>
 </template>
 
 <style scoped>
 .sidebar {
-  width: 280px; background-color: #ffffff; border-right: 1px solid #e5e7eb; padding: 1rem;
+  background-color: #ffffff; border-right: 1px solid #e5e7eb; padding: 1rem;
   display: flex; flex-direction: column; gap: 0.75rem;
 }
 .sidebar-header, .tree-title-row { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; }
@@ -87,14 +101,7 @@ function onSelectFile(file: TreeNode) {
 .tree-title-row h2 { margin: 0; font-size: 1rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .tree-list { list-style: none; margin: 0; padding: 0; }
 
-.editor-layout {
-  display: flex; height: 100vh; overflow: hidden; background-color: #f4f6f8;
-  font-family: system-ui, -apple-system, sans-serif; color: #1f2937;
-}
-.sidebar { flex-shrink: 0; overflow: auto; } /* en plus de ta règle existante */
-.main-pane { flex: 1; min-width: 0; display: flex; }
-.pane { flex: 1; min-width: 0; min-height: 0; display: flex; flex-direction: column; }
-.pane + .pane { border-left: 1px solid #e5e7eb; }
+
 
 .main-header {
   background-color: #ffffff; border-bottom: 1px solid #e5e7eb; padding: 0.85rem 1.5rem;
@@ -108,15 +115,37 @@ function onSelectFile(file: TreeNode) {
 }
 .info-text, .error-text { margin: 0; font-size: 0.88rem; color: #6b7280; }
 .error-text { color: #b91c1c; }
-.tree-zone { flex: 1; min-height: 0; overflow: auto; }
-/* barre latérale */
-.sidebar { resize: horizontal; min-width: 220px; max-width: 500px; }
 
-/* séparation éditeur / PDF */
-.pane:first-child {
-  flex: 0 0 auto; width: 50%; min-width: 250px; max-width: 80%;
-  overflow: hidden; resize: horizontal;
+.editor-layout {
+  height: 100vh;
+  background-color: #f4f6f8;
+  font-family: system-ui, -apple-system, sans-serif;
+  color: #1f2937;
 }
+.sidebar {
+  width: 100% !important;
+  max-width: none !important;
+  min-width: 0;
+  height: 100%;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: 1rem;
+  background-color: #ffffff;
+  overflow: hidden;
+}
+.side-splitter { flex: 1; min-height: 0; }
+.tree-zone { height: 100%; overflow: auto; }
 
-.log-zone {resize: vertical; min-height: 80px; flex-shrink: 0; overflow: auto;}
+.pane {
+  height: 100%;
+  width: 100%;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
 </style>

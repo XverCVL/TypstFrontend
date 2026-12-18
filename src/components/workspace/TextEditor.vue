@@ -9,6 +9,7 @@ import { typst } from 'codemirror-typst';
 import { python } from '@codemirror/lang-python';
 import { java } from '@codemirror/lang-java';
 import { syntaxHighlighting, defaultHighlightStyle } from '@codemirror/language';
+import TimerSelect from '@/components/workspace/TimerSelect.vue';
 
 const props = defineProps<{
   currentFile: string;
@@ -16,7 +17,7 @@ const props = defineProps<{
 }>();
 
 const localContent = defineModel<string>('localContent', { required: true });
-
+const delay = defineModel<number>('delay', { required: true });
 // Reset the reactive state when the active file changes
 
 
@@ -52,9 +53,10 @@ const emit = defineEmits<{ notifDiff: [] }>();
   <div class="editor-child">
     <div class="editor-header">
       <h3>Fichier actif : <code>{{ currentFile }}</code></h3>
-      <button class="btn-send" :disabled="isProcessingIncomingPatch" @click="emit('notifDiff')">
-        Envoyer les modifications (Diff)
-      </button>
+      <TimerSelect
+        v-model:delay="delay"
+        :disabled="isProcessingIncomingPatch"
+      />
     </div>
 
     <div class="codemirror-wrapper">

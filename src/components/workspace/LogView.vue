@@ -2,6 +2,7 @@
 import { useLog } from '@/composables/useLog';
 import type { useSignal } from '@/composables/useSignal';
 import { onBeforeUnmount, ref, watch } from 'vue';
+import TimerSelect from './TimerSelect.vue';
 
 const props = defineProps<{
     newLog: ReturnType<typeof useSignal<boolean>>,
@@ -31,8 +32,13 @@ watch(logContent, () => {
 
 </script>
 <template>
-<div class="log-wrapper">
-    <h3 class="log-title">LOG</h3>
+  <div class="log-wrapper">
+    <div class="log-header">
+      <h3 class="log-title">LOG</h3>
+      <TimerSelect
+        v-model:delay="askDelay"
+      />
+    </div>
     <div ref="box" class="log-panel">
       <p v-if="logError" class="error">{{ logError }}</p>
       <p v-if="!logContent">Aucun log.</p>
@@ -45,28 +51,60 @@ watch(logContent, () => {
 </template>
 
 <style scoped>
+.log-wrapper {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;      /* indispensable : sans ça, un enfant flex ne peut pas rétrécir */
+  overflow: hidden;
+}
+
+.log-title {
+  flex: 0 0 auto;
+  margin: 0 0 0.5rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: #6b7280;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
 .log-panel {
-  height: 85%; overflow: auto; padding: 3% 5%;
-  border-top: 1px solid #e5e7eb; background: #f9fafb;
-  font: 0.8rem/1.5 monospace; white-space: pre-wrap;
+  flex: 1 1 0;        /* prend l'espace restant, jamais plus */
+  min-height: 0;      /* autorise le scroll interne au lieu de grandir */
+  overflow: auto;
+  padding: 8px 12px;
+  border-top: 1px solid #e5e7eb;
+  background: #f9fafb;
+  font: 0.8rem/1.5 monospace;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;  /* les longues lignes passent à la ligne */
 }
+
 .log-panel p { margin: 0; }
 .error { color: #b91c1c; }
-.log-wrapper { height: 100%; overflow: hidden; }
-.log-title {
-  margin: 0 0 3%; font-size: 0.75rem; font-weight: 600; color: #6b7280;
-  text-transform: uppercase; letter-spacing: 0.05em;
+.log-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.5rem;
+  flex: 0 0 auto;
 }
-/* .log-panel {
-  height: 160px; flex-shrink: 0; overflow: auto; padding: 8px 12px;
-  border-top: 1px solid #e5e7eb; background: #f9fafb;
-  font: 0.8rem/1.5 monospace; white-space: pre-wrap;
+
+.log-header .log-title {
+  margin: 0;   /* remplace le margin-bottom du titre, déjà porté par .log-header */
 }
-.log-panel p { margin: 0; }
-.error { color: #b91c1c; }
-.log-wrapper { flex-shrink: 0; }
-.log-title {
-  margin: 0 0 0.5rem; font-size: 0.75rem; font-weight: 600; color: #6b7280;
-  text-transform: uppercase; letter-spacing: 0.05em;
-} */
+
+/* Réduit le TimerSelect (voir ci-dessous) */
+.log-header :deep(.timer-select),
+.log-header :deep(input),
+.log-header :deep(select) {
+  font-size: 0.75rem;
+}
+.log-header :deep(input),
+.log-header :deep(select) {
+  width: 4.5rem;
+  padding: 2px 4px;
+}
 </style>
