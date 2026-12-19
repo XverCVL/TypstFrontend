@@ -1,0 +1,129 @@
+/* ==========================================================================
+   Global styles — the single place where the look of the app is defined.
+   Palette: one brand colour (--primary), black and white. Greys are black at low opacity.
+   Page-specific layout stays in each component's <style scoped>.
+   ========================================================================== */
+
+/* ---- Design tokens ------------------------------------------------------ */
+:root {
+  --primary: #006fa4;
+  --primary-hover: color-mix(in srgb, var(--primary) 82%, #000);
+  --black: #000;
+  --white: #fff;
+
+  --line: rgba(0, 0, 0, 0.2); /* borders */
+  --tint: rgba(0, 0, 0, 0.05); /* subtle backgrounds */
+  --muted: rgba(0, 0, 0, 0.6); /* secondary text */
+  --track: rgba(0, 0, 0, 0.35); /* switch track when off */
+
+  --on-primary-line: rgba(255, 255, 255, 0.45); /* borders on the primary colour */
+  --on-primary-hover: rgba(255, 255, 255, 0.15); /* hover on the primary colour */
+
+  --radius: 6px;
+  --shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+}
+
+/* ---- Base --------------------------------------------------------------- */
+*, *::before, *::after { box-sizing: border-box; }
+
+html, body { margin: 0; }
+
+body {
+  font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+  color: var(--black);
+  background: var(--white);
+  line-height: 1.4;
+}
+
+button, input, select { font: inherit; }
+
+/* ---- Layout helpers ----------------------------------------------------- */
+.screen { display: flex; justify-content: center; align-items: center; min-height: 100vh; padding: 1rem; }
+.app-layout { display: flex; min-height: 100vh; }
+.row { display: flex; gap: 1rem; }
+.stack { display: flex; flex-direction: column; gap: 0.6rem; }
+.list-reset { list-style: none; margin: 0; padding: 0; }
+
+/* ---- Cards -------------------------------------------------------------- */
+.card {
+  width: 100%;
+  max-width: 420px;
+  padding: 2rem;
+  background: var(--white);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  box-shadow: var(--shadow);
+}
+.card--narrow { max-width: 360px; }
+.card--center { text-align: center; }
+
+/* ---- Sidebars (project list and file tree) ------------------------------ */
+.sidebar {
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: 1.25rem;
+  background: var(--primary);
+  color: var(--white);
+}
+.sidebar h2 { margin: 0; font-size: 1.1rem; }
+.sidebar-header { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; }
+
+/* ---- Buttons ------------------------------------------------------------ */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  padding: 0.6rem 1.2rem;
+  border: 1px solid var(--primary);
+  border-radius: var(--radius);
+  background: var(--primary);
+  color: var(--white);
+  font-size: 0.95rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+.btn:hover:not(:disabled) { background: var(--primary-hover); border-color: var(--primary-hover); }
+.btn:disabled { opacity: 0.55; cursor: not-allowed; }
+
+.btn--outline { background: var(--white); color: var(--primary); }
+.btn--outline:hover:not(:disabled) { background: var(--tint); border-color: var(--primary); }
+
+.btn--block { width: 100%; }
+.btn--sm { padding: 0.3rem 0.65rem; font-size: 0.82rem; font-weight: 500; }
+.btn--icon { width: 28px; height: 28px; padding: 0; font-size: 1.1rem; line-height: 1; }
+
+/* Buttons sitting on the primary-coloured sidebar are inverted so they stay visible */
+.sidebar .btn { background: var(--white); color: var(--primary); border-color: var(--white); }
+.sidebar .btn:hover:not(:disabled) { background: rgba(255, 255, 255, 0.85); border-color: rgba(255, 255, 255, 0.85); }
+.sidebar .btn--outline { background: transparent; color: var(--white); border-color: var(--on-primary-line); }
+.sidebar .btn--outline:hover:not(:disabled) { background: var(--on-primary-hover); border-color: var(--white); }
+
+/* ---- Form fields -------------------------------------------------------- */
+.input {
+  width: 100%;
+  padding: 0.55rem 0.7rem;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: var(--white);
+  color: var(--black);
+}
+.input:focus { outline: 2px solid var(--primary); outline-offset: -1px; border-color: var(--primary); }
+.input:disabled { opacity: 0.6; }
+
+.form-group { margin-bottom: 1rem; }
+.form-group label { display: block; margin-bottom: 0.4rem; font-size: 0.9rem; font-weight: 500; }
+
+/* ---- Messages ----------------------------------------------------------- */
+.alert { margin-bottom: 1rem; padding: 0.75rem; border-radius: 4px; font-size: 0.9rem; }
+.alert--error { background: var(--black); color: var(--white); }
+.alert--success { background: var(--primary); color: var(--white); }
+
+.text-muted, .text-error { margin: 0; font-size: 0.88rem; }
+.text-muted { color: var(--muted); }
+.text-error { color: var(--black); font-weight: 600; }
+.sidebar .text-muted { color: rgba(255, 255, 255, 0.85); }
+.sidebar .text-error { color: var(--white); }
