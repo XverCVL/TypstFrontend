@@ -58,7 +58,7 @@ button, input, select { font: inherit; }
 .card--center { text-align: center; }
 
 /* ---- Sidebars (project list and file tree) ------------------------------ */
-.sidebar {
+.app-sidebar {
   flex-shrink: 0;
   display: flex;
   flex-direction: column;
@@ -67,8 +67,8 @@ button, input, select { font: inherit; }
   background: var(--primary);
   color: var(--white);
 }
-.sidebar h2 { margin: 0; font-size: 1.1rem; }
-.sidebar-header { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; }
+.app-sidebar h2 { margin: 0; font-size: 1.1rem; }
+.app-sidebar-header { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; }
 
 /* ---- Buttons ------------------------------------------------------------ */
 .btn {
@@ -97,10 +97,10 @@ button, input, select { font: inherit; }
 .btn--icon { width: 28px; height: 28px; padding: 0; font-size: 1.1rem; line-height: 1; }
 
 /* Buttons sitting on the primary-coloured sidebar are inverted so they stay visible */
-.sidebar .btn { background: var(--white); color: var(--primary); border-color: var(--white); }
-.sidebar .btn:hover:not(:disabled) { background: rgba(255, 255, 255, 0.85); border-color: rgba(255, 255, 255, 0.85); }
-.sidebar .btn--outline { background: transparent; color: var(--white); border-color: var(--on-primary-line); }
-.sidebar .btn--outline:hover:not(:disabled) { background: var(--on-primary-hover); border-color: var(--white); }
+.app-sidebar .btn { background: var(--white); color: var(--primary); border-color: var(--white); }
+.app-sidebar .btn:hover:not(:disabled) { background: rgba(255, 255, 255, 0.85); border-color: rgba(255, 255, 255, 0.85); }
+.app-sidebar .btn--outline { background: transparent; color: var(--white); border-color: var(--on-primary-line); }
+.app-sidebar .btn--outline:hover:not(:disabled) { background: var(--on-primary-hover); border-color: var(--white); }
 
 /* ---- Form fields -------------------------------------------------------- */
 .input {
@@ -125,5 +125,5 @@ button, input, select { font: inherit; }
 .text-muted, .text-error { margin: 0; font-size: 0.88rem; }
 .text-muted { color: var(--muted); }
 .text-error { color: var(--black); font-weight: 600; }
-.sidebar .text-muted { color: rgba(255, 255, 255, 0.85); }
-.sidebar .text-error { color: var(--white); }
+.app-sidebar .text-muted { color: rgba(255, 255, 255, 0.85); }
+.app-sidebar .text-error { color: var(--white); }

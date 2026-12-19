@@ -2,13 +2,11 @@
 import type { TreeNode } from '@/types';
 import { ElButton, ElMessageBox, ElTooltip, ElTree } from 'element-plus';
 import { Plus, Refresh, Upload } from '@element-plus/icons-vue';
-import 'element-plus/es/components/tree/style/css';
 import { h, ref, watch } from 'vue';
 import type Node from 'element-plus/es/components/tree/src/model/node';
 import type { AllowDropType } from 'element-plus/es/components/tree/src/tree.type';
 import { useTree } from '@/composables/useTree';
 import type { useSignal } from '@/composables/useSignal';
-import 'element-plus/es/components/message-box/style/css';
 
 // Recupere le projectID et le passe au use ?
 const props = defineProps<{
@@ -232,10 +230,7 @@ const onImport = (e: Event) => {
   display: flex; align-items: center; justify-content: space-between;
   padding-bottom: 0.5rem; margin-bottom: 0.5rem; border-bottom: 1px solid #e5e7eb;
 }
-.tree-header h3 {
-  margin: 0; font-size: 0.75rem; font-weight: 600; color: #6b7280;
-  text-transform: uppercase; letter-spacing: 0.05em;
-}
+
 .tree-actions { display: flex; gap: 0.5rem; }
 .icon-btn {
   width: 28px; height: 28px; display: grid; place-items: center;
@@ -245,11 +240,22 @@ const onImport = (e: Event) => {
 
 /* Arborescence */
 :deep(.el-tree-node__content) { height: 30px; border-radius: 6px; }
-:deep(.el-tree-node__content:hover) { background: #f3f4f6; }
-:deep(.el-tree--highlight-current .el-tree-node.is-current > .el-tree-node__content) {
+:deep(.el-tree-node.is-current > .el-tree-node__content) {
   background: #e0edff; color: #1d4ed8; font-weight: 600;
 }
-
+:deep(.el-tree) {
+  --el-tree-node-hover-bg-color: var(--on-primary-hover);
+  --el-fill-color-blank: transparent;
+  --el-tree-text-color: var(--white);
+  background: transparent;
+  color: var(--white);
+}
+:deep(.el-tree-node__content) { background: transparent; color: var(--white); }
+:deep(.el-tree-node__content:hover) { background: var(--on-primary-hover); }
+:deep(.el-tree--highlight-current .el-tree-node.is-current > .el-tree-node__content) {
+  background: var(--white);
+  color: var(--primary);
+}
 .node {
   flex: 1; min-width: 0; display: flex; align-items: center;
   justify-content: space-between; gap: 0.5rem; padding-right: 0.25rem; font-size: 0.875rem;

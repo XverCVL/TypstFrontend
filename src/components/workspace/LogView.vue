@@ -59,16 +59,6 @@ watch(logContent, () => {
   overflow: hidden;
 }
 
-.log-title {
-  flex: 0 0 auto;
-  margin: 0 0 0.5rem;
-  font-size: 0.75rem;
-  font-weight: 600;
-  color: #6b7280;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-}
-
 .log-panel {
   flex: 1 1 0;        /* prend l'espace restant, jamais plus */
   min-height: 0;      /* autorise le scroll interne au lieu de grandir */
@@ -79,6 +69,7 @@ watch(logContent, () => {
   font: 0.8rem/1.5 monospace;
   white-space: pre-wrap;
   overflow-wrap: anywhere;  /* les longues lignes passent à la ligne */
+  color: var(--black);
 }
 
 .log-panel p { margin: 0; }

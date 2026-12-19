@@ -9,7 +9,6 @@ import 'pdfjs-dist/web/pdf_viewer.css';
 import { onBeforeUnmount, onMounted, ref } from 'vue';
 import TimerSelect from './TimerSelect.vue';
 import { Download } from '@element-plus/icons-vue';
-import 'element-plus/es/components/button/style/css';
 import { ElButton } from 'element-plus';
 
 pdfjsLib.GlobalWorkerOptions.workerSrc = pdfWorkerUrl;

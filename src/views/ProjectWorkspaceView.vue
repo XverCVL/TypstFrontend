@@ -9,7 +9,6 @@ import type { TreeNode } from '@/types/workspace';
 import RenderView from '@/components/workspace/RenderView.vue';
 import LogView from '@/components/workspace/LogView.vue';
 import { ElSplitter, ElSplitterPanel } from 'element-plus';
-import 'element-plus/dist/index.css';
 
 const {
   projectId, projectName, selectedFile, wsConnected, selectFile, treeChange, sendDiff, diffReceived, askNewRender, renderRespReceived, askNewLog, logRespReceived
@@ -29,9 +28,9 @@ function onSelectFile(file: TreeNode) {
 <template>
   <el-splitter class="editor-layout">
     <el-splitter-panel size="18%" min="10%" max="40%">
-      <div class="sidebar">
-        <div class="sidebar-header">
-          <button type="button" class="small-btn" @click="$router.push('/project-list')">← Projets</button>
+      <div class="app-sidebar">
+        <div class="app-sidebar-header">
+          <button type="button" class="btn btn--outline btn--sm" @click="$router.push('/project-list')">← Projets</button>
           <span class="ws-status" :class="{ online: wsConnected }">
             {{ wsConnected ? 'Room ouverte' : 'Hors room' }}
           </span>
@@ -84,24 +83,24 @@ function onSelectFile(file: TreeNode) {
 </template>
 
 <style scoped>
-.sidebar {
-  background-color: #ffffff; border-right: 1px solid #e5e7eb; padding: 1rem;
-  display: flex; flex-direction: column; gap: 0.75rem;
-}
-.sidebar-header, .tree-title-row { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; }
-.small-btn {
-  padding: 0.35rem 0.65rem; border: 1px solid #d1d5db; border-radius: 6px; background-color: #ffffff;
-  font-size: 0.85rem; cursor: pointer;
-}
-.ws-status {
-  font-size: 0.75rem; font-weight: 600; padding: 0.2rem 0.5rem; border-radius: 999px;
-  background-color: #f3f4f6; color: #6b7280;
-}
+.tree-title-row { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; }
+
+
 .ws-status.online { background-color: #dcfce7; color: #166534; }
 .tree-title-row h2 { margin: 0; font-size: 1rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .tree-list { list-style: none; margin: 0; padding: 0; }
 
+/* Le fond, la couleur, le padding et le gap viennent de main.css */
+.app-sidebar { width: 100%; height: 100%; min-width: 0; overflow: hidden; }
 
+.tree-title-row { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; }
+.tree-title-row h2 { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.ws-status {
+  font-size: 0.75rem; font-weight: 600; padding: 0.2rem 0.5rem; border-radius: 999px;
+  background: var(--on-primary-hover); color: var(--white);
+}
+.ws-status.online { background: var(--white); color: var(--primary); }
 
 .main-header {
   background-color: #ffffff; border-bottom: 1px solid #e5e7eb; padding: 0.85rem 1.5rem;
@@ -122,19 +121,7 @@ function onSelectFile(file: TreeNode) {
   font-family: system-ui, -apple-system, sans-serif;
   color: #1f2937;
 }
-.sidebar {
-  width: 100% !important;
-  max-width: none !important;
-  min-width: 0;
-  height: 100%;
-  box-sizing: border-box;
-  display: flex;
-  flex-direction: column;
-  gap: 0.75rem;
-  padding: 1rem;
-  background-color: #ffffff;
-  overflow: hidden;
-}
+
 .side-splitter { flex: 1; min-height: 0; }
 .tree-zone { height: 100%; overflow: auto; }
 

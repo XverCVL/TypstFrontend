@@ -125,7 +125,7 @@ const submit = async () => {
 </script>
 
 <template>
-  <aside class="sidebar projects-sidebar">
+  <aside class="app-sidebar projects-sidebar">
     <button type="button" class="btn btn--outline btn--sm" @click="emit('logout')">Déconnexion</button>
 
     <div class="list-toolbar">

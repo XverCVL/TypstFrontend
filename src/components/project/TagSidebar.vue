@@ -36,8 +36,8 @@ const confirmDelete = async (tag: Tag) => {
 </script>
 
 <template>
-    <aside class="sidebar tags-sidebar">
-        <div class="sidebar-header">
+    <aside class="app-sidebar tags-sidebar">
+        <div class="app-sidebar-header">
             <h2>Mes tags</h2>
             <button type="button" class="btn btn--sm btn--icon" title="Ajouter un tag" aria-label="Ajouter un tag"
                 @click="open">
