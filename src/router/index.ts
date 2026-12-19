@@ -10,6 +10,7 @@ const router = createRouter({
     { path: '/register', name: 'register', component: () => import('@/views/AuthView.vue'), props: { mode: 'register' }, meta: { guestOnly: true } },
     { path: '/project-list', name: 'project-list', component: () => import('@/views/ProjectListView.vue'), meta: { requiresAuth: true } },
     { path: '/editor/:id', name: 'project-editor', component: () => import('@/views/ProjectWorkspaceView.vue'), meta: { requiresAuth: true } },
+    { path: '/tags', name: 'tags', component: () => import('@/views/TagsView.vue'), meta: { requiresAuth: true } },
     { path: '/:pathMatch(.*)*', name: 'not-found', component: () => import('@/views/NotFoundView.vue') },
   ],
 });

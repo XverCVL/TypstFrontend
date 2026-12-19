@@ -69,66 +69,47 @@ const add = async (user?: FoundUser) => {
       <input
         v-model="pseudo"
         type="text"
-        class="collab-search-input"
+        class="input collab-search-input"
         placeholder="Rechercher par pseudo..."
         :disabled="isSubmitting"
         autofocus
       />
-      <select v-model="role" class="collab-role-select" :disabled="isSubmitting" aria-label="Rôle du collaborateur">
+      <select v-model="role" class="input collab-role-select" :disabled="isSubmitting" aria-label="Rôle du collaborateur">
         <option value="Lecture">Lecture</option>
         <option value="Édition">Édition</option>
       </select>
-      <button type="button" class="confirm-collab-btn" :disabled="isSubmitting || !pseudo.trim()" @click="add()">
+      <button type="button" class="btn btn--sm" :disabled="isSubmitting || !pseudo.trim()" @click="add()">
         {{ isSubmitting ? 'Ajout...' : 'Ajouter' }}
       </button>
     </div>
 
-    <p v-if="isSearching" class="collab-search-hint">Recherche en cours...</p>
-    <ul v-else-if="results.length > 0" class="collab-suggestions">
+    <p v-if="isSearching" class="text-muted">Recherche en cours...</p>
+    <ul v-else-if="results.length > 0" class="list-reset collab-suggestions">
       <li v-for="user in results" :key="user.id" class="collab-suggestion-item">
         <span class="suggestion-username">{{ user.username }}</span>
-        <button type="button" class="suggestion-add-btn" :disabled="isSubmitting" @click="add(user)">
+        <button type="button" class="btn btn--outline btn--sm" :disabled="isSubmitting" @click="add(user)">
           Ajouter ({{ role }})
         </button>
       </li>
     </ul>
-    <p v-else-if="pseudo.trim()" class="collab-search-hint">Aucun pseudo trouvé.</p>
+    <p v-else-if="pseudo.trim()" class="text-muted">Aucun pseudo trouvé.</p>
 
-    <p v-if="error" class="users-error">{{ error }}</p>
+    <p v-if="error" class="text-error">{{ error }}</p>
   </div>
 </template>
 
 <style scoped>
 .add-collab-panel {
-  margin-bottom: 0.75rem; padding: 0.75rem; background-color: #f9fafb; border: 1px solid #e5e7eb;
-  border-radius: 6px; display: flex; flex-direction: column; gap: 0.5rem;
+  display: flex; flex-direction: column; gap: 0.5rem; margin-bottom: 0.75rem; padding: 0.75rem;
+  background: var(--tint); border: 1px solid var(--line); border-radius: var(--radius);
 }
 .collab-search-controls { display: flex; gap: 0.45rem; flex-wrap: wrap; }
-.collab-search-input {
-  flex: 1; min-width: 160px; padding: 0.4rem 0.6rem; border: 1px solid #d1d5db; border-radius: 4px;
-  font-size: 0.88rem; background-color: #ffffff;
-}
-.collab-role-select {
-  padding: 0.4rem 0.5rem; border: 1px solid #d1d5db; border-radius: 4px; font-size: 0.85rem;
-  background-color: #ffffff; color: #1f2937;
-}
-.confirm-collab-btn {
-  padding: 0.4rem 0.75rem; border: none; border-radius: 4px; background-color: #3b82f6; color: #ffffff;
-  font-size: 0.85rem; font-weight: 600; cursor: pointer;
-}
-.confirm-collab-btn:hover:not(:disabled) { background-color: #2563eb; }
-.confirm-collab-btn:disabled { opacity: 0.6; cursor: not-allowed; }
-.collab-search-hint { margin: 0; font-size: 0.82rem; color: #6b7280; }
-.collab-suggestions { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 0.35rem; }
+.collab-search-input { flex: 1; width: auto; min-width: 160px; }
+.collab-role-select { width: auto; }
+.collab-suggestions { display: flex; flex-direction: column; gap: 0.35rem; }
 .collab-suggestion-item {
   display: flex; justify-content: space-between; align-items: center; padding: 0.4rem 0.6rem;
-  background-color: #ffffff; border: 1px solid #e5e7eb; border-radius: 4px; font-size: 0.86rem;
+  background: var(--white); border: 1px solid var(--line); border-radius: 4px; font-size: 0.86rem;
 }
-.suggestion-username { font-weight: 500; color: #1f2937; }
-.suggestion-add-btn {
-  padding: 0.25rem 0.55rem; border: 1px solid #93c5fd; border-radius: 4px; background-color: #eff6ff;
-  color: #1d4ed8; font-size: 0.78rem; font-weight: 500; cursor: pointer;
-}
-.suggestion-add-btn:hover:not(:disabled) { background-color: #dbeafe; }
-.users-error { margin: 0; color: #b91c1c; font-size: 0.85rem; }
+.suggestion-username { font-weight: 500; }
 </style>
