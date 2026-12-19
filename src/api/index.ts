@@ -1,6 +1,7 @@
 import { extractArray, isObject, type JsonObject } from '@/utils/payload';
+import { request, requestJson, requestBlob, requestSendFile } from './http';
+import type { LogChunk } from '@/types/log';
 import { type Tag, toTag } from '@/types/tag';
-import { request, requestJson } from './http';
 
 // --- Auth ---------------------------------------------------------------
 
@@ -16,7 +17,7 @@ export async function authenticate(
   return isObject(payload) && typeof payload.token === 'string' ? payload.token : undefined;
 }
 
-export async function logout(): Promise<JsonObject[]> {
+export async function logout(): Promise<JsonObject> {
   const payload = await requestJson(`/back/logout`, {
     method: 'POST',
     error: 'Erreur lors de la déconnexion',
@@ -141,11 +142,13 @@ export async function removeTagFromProject(projectId: number, tagId: number): Pr
 export const fetchProjectTree = (projectId: number): Promise<unknown> =>
   requestJson(`/back/projects/${projectId}/workspace/tree`, { error: "Erreur lors du chargement de l'arborescence" });
 
+
 /** Raw text of a file. */
-export const fetchFileContent = (projectId: number, fileId: number | string): Promise<string> =>
-  request(`/back/projects/${projectId}/workspace/file?${new URLSearchParams({ fileId: String(fileId) })}`, {
+export const fetchFileContent = (projectId: number, fileId: number): Promise<Blob> =>
+  requestBlob(`/back/projects/${projectId}/workspace/file?${new URLSearchParams({ fileId: String(fileId) })}`, {
     error: 'Erreur lors du chargement du fichier',
   });
+
 
 export function roomSocketUrl(projectId: number): string {
   const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
@@ -154,4 +157,73 @@ export function roomSocketUrl(projectId: number): string {
     name: localStorage.getItem('auth_token') ? 'user' : 'guest',
   });
   return `${protocol}//${window.location.host}/back/projects/rooms?${params}`;
+}
+
+export async function moveFileRequest(projectId: number, fileId: number, newDirId: number): Promise<void> {
+  await request(`/back/projects/${projectId}/workspace/move`, {
+    method: 'POST',
+    body: { fileId, newDirId },
+    error: 'Erreur lors du déplacement du fichier',
+  });
+}
+
+export async function deleteFileRequest(projectId: number, fileId: number): Promise<void> {
+  await request(`/back/projects/${projectId}/workspace/delete?${new URLSearchParams({fileId : String(fileId)})}`, {
+    method: 'DELETE',
+    body: {},
+    error: 'Erreur lors de la suppression du fichier',
+  });
+}
+
+export async function renameFileRequest(projectId: number, fileId: number, newFilename: string): Promise<void> {
+  await request(`/back/projects/${projectId}/workspace/rename`, {
+    method: 'POST',
+    body: { fileId, newFilename },
+    error: 'Erreur lors du renommage du fichier',
+  });
+}
+
+export async function createFileRequest(projectId: number, filename: string, type: 'file' | 'directory'): Promise<void> {
+  await request(`/back/projects/${projectId}/workspace/create`, {
+    method: 'PUT',
+    body: { filename, type },
+    error: 'Erreur lors de la création du fichier',
+  });
+}
+
+export async function setMainFileRequest(projectId: number, fileId: number): Promise<void> {
+  await request(`/back/projects/${projectId}/workspace/mainfile`, {
+    method: 'POST',
+    body: { newMainFileId : fileId },
+    error: 'Erreur lors de la désignation du fichier principal',
+  });
+}
+
+export async function fetchRenderPdf(projectId: number): Promise<Blob> {
+  return requestBlob(`/back/projects/${projectId}/export`, {
+    method: 'GET',
+    error: 'Erreur lors du rendu du PDF',
+  });
+}
+
+export async function fetchLog(projectId: number, cursor : number): Promise<LogChunk> {
+  const payload = await requestJson(`/back/projects/${projectId}/workspace/log?${new URLSearchParams({cursor : String(cursor)})}`, {
+    method: 'GET',
+    error: 'Erreur lors du téléchargement du log',
+  });
+  if (!isObject(payload) || typeof payload.content !== 'string' || typeof payload.cursor !== 'number') {
+    return { content: '', cursor, reset: false };
+  }
+
+  return { content: payload.content, cursor: payload.cursor, reset: payload.reset === true };
+
+}
+
+export async function uploadFile(projectId: number, file: File): Promise<void> {
+  const form = new FormData();
+  form.append('file', file);
+  await requestSendFile(`/back/projects/${projectId}/workspace/import`, {
+    body: form,
+    error: "Erreur lors de l'import du fichier",
+  });
 }

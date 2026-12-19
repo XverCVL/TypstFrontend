@@ -10,13 +10,18 @@
   },
   "dependencies": {
     "@codemirror/lang-cpp": "^6.0.3",
+    "@codemirror/lang-java": "^6.0.3",
     "@codemirror/lang-json": "^6.0.2",
     "@codemirror/lang-markdown": "^6.5.3",
+    "@codemirror/lang-python": "^6.2.1",
     "codemirror": "^6.0.2",
+    "codemirror-typst": "^0.1.2",
     "diff": "^9.0.0",
     "element-plus": "^2.14.9",
+    "pdfjs-dist": "^6.5.438",
     "vue": "^3.5.46",
     "vue-codemirror": "^6.1.1",
+    "vue-pdf-embed": "^2.1.7",
     "vue-router": "^4.6.5"
   },
   "devDependencies": {
