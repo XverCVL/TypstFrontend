@@ -7,7 +7,6 @@ import pdfWorkerUrl from 'pdfjs-dist/build/pdf.worker.mjs?url';
 import { EventBus, PDFLinkService, PDFViewer } from 'pdfjs-dist/web/pdf_viewer.mjs';
 import 'pdfjs-dist/web/pdf_viewer.css';
 import { onBeforeUnmount, onMounted, ref } from 'vue';
-import TimerSelect from './TimerSelect.vue';
 
 pdfjsLib.GlobalWorkerOptions.workerSrc = pdfWorkerUrl;
 
@@ -16,10 +15,10 @@ const props = defineProps<{
 }>();
 
 const emits = defineEmits<{
-  'ask-new-render': [timestamp: number ];
+  'ask-new-render': [timestamp: number];
 }>();
 
-const {renderBlob,loadingRender,renderError,loadRender} = useRender();
+const { renderBlob, loadingRender, renderError, loadRender } = useRender();
 const actualTs = ref<number>(0);
 let askDelay = ref<number>(250);
 
@@ -43,7 +42,7 @@ let busy = false;
 
 
 const timer = setInterval(() => {
-    emits('ask-new-render', actualTs.value )
+  emits('ask-new-render', actualTs.value)
 }, askDelay.value);
 
 
@@ -159,9 +158,7 @@ onBeforeUnmount(async () => {
   <div class="render-header">
     <div class="header-title">
       <h3>Rendu actif</h3>
-      <TimerSelect
-        v-model:delay="askDelay"
-      />
+      <TimerSelect v-model:delay="askDelay" />
     </div>
     <p v-if="loadingRender && !hasPdf">Chargement du rendu...</p>
     <p v-else-if="renderError" class="error-text">{{ renderError }}</p>
@@ -169,25 +166,27 @@ onBeforeUnmount(async () => {
   </div>
 
   <div class="render-body">
-    <div
-      v-for="i in [0, 1]"
-      :key="i"
-      :ref="(el) => (containers[i] = el as HTMLDivElement)"
-      class="viewer-container"
-      :class="{ active: activeIndex === i }"
-    >
+    <div v-for="i in [0, 1]" :key="i" :ref="(el) => (containers[i] = el as HTMLDivElement)" class="viewer-container"
+      :class="{ active: activeIndex === i }">
       <div :ref="(el) => (viewers[i] = el as HTMLDivElement)" class="pdfViewer" />
     </div>
   </div>
 </template>
 <style scoped>
-.error-text { color: red; }
-.info-text { color: gray; }
+.error-text {
+  color: red;
+}
+
+.info-text {
+  color: gray;
+}
+
 .render-body {
   position: relative;
   flex: 1;
   min-height: 0;
 }
+
 .viewer-container {
   position: absolute;
   inset: 0;
@@ -196,21 +195,25 @@ onBeforeUnmount(async () => {
   pointer-events: none;
   z-index: 0;
 }
+
 .viewer-container.active {
   opacity: 1;
   pointer-events: auto;
   z-index: 1;
 }
+
 :deep(.pdfViewer .page) {
   margin: 8px auto;
   border: 0;
 }
+
 .header-title {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 1rem;
 }
+
 .header-title h3 {
   margin: 0;
 }

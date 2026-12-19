@@ -3,7 +3,6 @@ import { useRender } from '@/composables/useRender';
 import type { useSignal } from '@/composables/useSignal';
 import { formatTimestamp } from '@/utils/time';
 import { onBeforeUnmount, ref } from 'vue';
-import TimerSelect from './TimerSelect.vue';
 
 const props = defineProps<{
   newRender: ReturnType<typeof useSignal<{ hasNewer: boolean; timestamp: number }>>,
@@ -95,17 +94,37 @@ onBeforeUnmount(() => {
 </template>
 
 <style scoped>
-.render-body { position: relative; flex: 1; min-height: 0; }
-.pdf-frame { width: 100%; height: 100%; border: 0; }
-.pdf-frame.hidden { visibility: hidden; }
-.error-text { color: red; }
-.info-text { color: gray; }
+.render-body {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+}
+
+.pdf-frame {
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+.pdf-frame.hidden {
+  visibility: hidden;
+}
+
+.error-text {
+  color: red;
+}
+
+.info-text {
+  color: gray;
+}
+
 .header-title {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 1rem;
 }
+
 .header-title h3 {
   margin: 0;
 }

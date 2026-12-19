@@ -5,8 +5,6 @@ import type { TreeNode } from '@/types';
 import { useRoomSocket } from './useRoomSocket';
 import { useSignal } from './useSignal';
 
-const errorText = (err: unknown, fallback: string) => (err instanceof Error ? err.message : fallback);
-
 /** Tree, selected file and live room connection of one project. */
 export function useProjectWorkspace() {
   const route = useRoute();
@@ -24,7 +22,7 @@ export function useProjectWorkspace() {
   const logRespReceived = useSignal<boolean>();
 
   const room = useRoomSocket({
-    onOpen: () => {},//selectedFile.value && room.send({ action: 'switch_file', filename: selectedFile.value.path }),
+    onOpen: () => { },//selectedFile.value && room.send({ action: 'switch_file', filename: selectedFile.value.path }),
     onWsReady: () => treeChange.emit(),
     onTreeChange: () => treeChange.emit(), // Propager l'event dans workspace puis dans fileTree
     onDiffReceived: (diff: string) => diffReceived.emit(diff),
@@ -37,7 +35,7 @@ export function useProjectWorkspace() {
   };
 
   // Name comes from the router state; after a page reload it is looked up in the project list. => voir si on peut pas le passer dans le déplacement 
-   
+
   const loadProjectName = async (id: number) => {
     const fromState = window.history.state?.projectName;
     if (typeof fromState === 'string' && fromState.trim()) projectName.value = fromState;
@@ -66,8 +64,8 @@ export function useProjectWorkspace() {
     room.send({ action: 'new_render', timestamp });
   };
 
-  const askNewLog = (cursor : number) => {
-    room.send({ action: 'new_log' , cursor });
+  const askNewLog = (cursor: number) => {
+    room.send({ action: 'new_log', cursor });
   };
 
   const init = async () => {

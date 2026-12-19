@@ -9,7 +9,7 @@ import type { useSignal } from '@/composables/useSignal';
 import { formatTimestamp } from '@/utils/time';
 
 const props = defineProps<{
-  selectedFile : TreeNode | null;
+  selectedFile: TreeNode | null;
   diffReceived: ReturnType<typeof useSignal<string>>
 }>();
 
@@ -17,7 +17,7 @@ const emit = defineEmits<{
   notifDiff: [diff: string];
 }>();
 
-const {fileContent, loadingFile, fileError, selectFile} = useFileContent();
+const { fileContent, loadingFile, fileError, selectFile } = useFileContent();
 const textContent = ref<string>('');
 const localContent = ref<string>('');
 const isProcessingIncomingPatch = ref(false);
@@ -65,8 +65,6 @@ const previewKind = computed<PreviewKind>(() => {
 const isTextFile = (): boolean => previewKind.value === 'text';
 const isImageFile = (): boolean => previewKind.value === 'image';
 const isPdfFile = (): boolean => previewKind.value === 'pdf';
-const isOtherFile = (): boolean => previewKind.value === 'other';
-
 
 const mediaUrl = ref<string | null>(null);
 
@@ -93,10 +91,10 @@ onBeforeUnmount(() => {
 watch(
   () => props.selectedFile?.id,
   async (id) => {
-    if (id === undefined){
+    if (id === undefined) {
       clearMediaUrl();
       fileContent.value = null;
-      localContent.value = '';  
+      localContent.value = '';
       textContent.value = ''
       return;
     }
@@ -130,12 +128,13 @@ const majContent = async () => {
   }
 };
 
-const makePatch = () : string => {
-  if(!isTextFile()) return '';
+const makePatch = (): string => {
+  if (!isTextFile()) return '';
 
   const filename = props.selectedFile?.path ?? '';
   return StructDiff.createTwoFilesPatch(filename, filename, textContent.value, localContent.value, '', '', {
-    context: 0,});
+    context: 0,
+  });
 }
 
 
@@ -193,16 +192,12 @@ onBeforeUnmount(() => clearTimeout(sendTimer));
     <p v-if="loadingFile" class="info-text">Chargement du fichier...</p>
     <p v-else-if="fileError" class="error-text">{{ fileError }}</p>
     <div v-else-if="selectedFile" class="viewer-box">
-      <TextEditor
-      v-if="isTextFile()"
-      v-model:localContent="localContent"
-      v-model:delay="sendDelay"
-      :isProcessingIncomingPatch="isProcessingIncomingPatch"
-      :currentFile="selectedFile?.name ?? ''"
-      @notifDiff="sendDiff"
-      />
-      <img v-else-if="isImageFile() && mediaUrl" :src="mediaUrl?? undefined" alt="Image" class="image-preview" />
-      <embed v-else-if="isPdfFile() && mediaUrl" :src="mediaUrl ?? undefined" type="application/pdf" class="pdf-preview" />
+      <TextEditor v-if="isTextFile()" v-model:localContent="localContent" v-model:delay="sendDelay"
+        :isProcessingIncomingPatch="isProcessingIncomingPatch" :currentFile="selectedFile?.name ?? ''"
+        @notifDiff="sendDiff" />
+      <img v-else-if="isImageFile() && mediaUrl" :src="mediaUrl ?? undefined" alt="Image" class="image-preview" />
+      <embed v-else-if="isPdfFile() && mediaUrl" :src="mediaUrl ?? undefined" type="application/pdf"
+        class="pdf-preview" />
       <pre v-else>
         {{ fileContent }}
       </pre>
@@ -212,7 +207,8 @@ onBeforeUnmount(() => clearTimeout(sendTimer));
 </template>
 <style scoped>
 .content-area {
-  height: calc(100vh - 48px); /* ajuste 48px selon la hauteur de ton header */
+  height: calc(100vh - 48px);
+  /* ajuste 48px selon la hauteur de ton header */
   padding: 12px;
   box-sizing: border-box;
   display: flex;
@@ -222,7 +218,8 @@ onBeforeUnmount(() => clearTimeout(sendTimer));
 
 .viewer-box {
   flex: 1;
-  min-height: 0; /* indispensable en flex pour que l'enfant ne dépasse pas */
+  min-height: 0;
+  /* indispensable en flex pour que l'enfant ne dépasse pas */
   width: 100%;
   height: 100%;
   display: flex;
@@ -231,7 +228,7 @@ onBeforeUnmount(() => clearTimeout(sendTimer));
 }
 
 /* L'éditeur texte prend toute la place */
-.viewer-box > :first-child {
+.viewer-box> :first-child {
   width: 100%;
   height: 100%;
 }
