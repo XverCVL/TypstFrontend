@@ -46,7 +46,7 @@ On crée des projets, on classe ses projets avec des tags, on y organise des fic
 npm install
 npm run dev       # serveur de développement (http://localhost:5173)
 npm run build     # build de production
-npm run preview   # prévisualiser le build
+npm run preview -- --hosts  # prévisualiser le build
 ```
 
 ## Configuration
